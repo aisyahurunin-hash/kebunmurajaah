@@ -1,0 +1,22 @@
+KENAPA APK-MU MASIH LAMA
+APK yang kamu pasang dibuat dari kode Android yang lama (tidak ada izin mikrofon, tidak ada mesin pengenal suara, ikon lama).
+Mengganti index.html saja TIDAK mengubah APK. Folder "android" di GitHub harus diganti, lalu APK dibuild ulang.
+
+CARA A (paling gampang, pakai komputer)
+1. Buka repo kebunmurajaah di GitHub > Add file > Upload files.
+2. Seret ke situ: index.html, service-worker.js, icon-512.png, icon-192.png, icon-maskable-512.png, DAN folder "android" (seluruh isinya), DAN folder ".github" (isinya build-apk.yml). JANGAN timpa firebase-config.js.
+3. Commit changes. Build APK otomatis jalan.
+
+CARA B (pakai HP, tanpa folder)
+1. Upload index.html, service-worker.js, icon-512.png (Add file > Upload files).
+2. Buka file android/app/src/main/java/id/kebun/murojaah/MainActivity.java di GitHub > ikon pensil > hapus semua isi > tempel isi MainActivity.java dari zip ini > Commit.
+3. Sama untuk android/app/src/main/AndroidManifest.xml (tempel isi AndroidManifest.xml dari zip).
+4. Sama untuk android/app/build.gradle (tempel isi dari zip).
+5. Sama untuk .github/workflows/build-apk.yml (tempel isi dari zip).
+
+SETELAH ITU
+1. Tab Actions > tunggu "Bangun APK Kebun Murojaah" centang hijau (3-6 menit). Kalau tidak jalan sendiri: klik workflow itu > Run workflow.
+2. Tab Releases (kanan atas halaman repo) > rilis terbaru > unduh KebunMurojaah.apk.
+3. Hapus aplikasi lama dulu, lalu pasang APK baru (kalau gagal "tidak kompatibel/konflik", itu sebabnya).
+4. Buka aplikasi > menu Koreksi Murojaah. Di bagian bawah harus tertulis "Versi aplikasi Android: 8.4 (pengenalan suara bawaan aktif)".
+5. Tekan Mulai Murojaah > izinkan Mikrofon.

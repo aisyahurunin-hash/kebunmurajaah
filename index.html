@@ -11481,7 +11481,9 @@ return {av,setAv,wire,fullImg,drawRoom,open:openWD};
 const KR=(function(){
 "use strict";
 const WEB_SR=window.SpeechRecognition||window.webkitSpeechRecognition;
-const NATIVE=!WEB_SR&&!!(window.KebunApp&&typeof KebunApp.srAvailable==='function'&&(()=>{try{return KebunApp.srAvailable()}catch(e){return false}})());
+const INAPP=/KebunApp\//.test(navigator.userAgent||'')||!!window.KebunApp;
+const NATIVE=INAPP&&!!(window.KebunApp&&typeof KebunApp.srAvailable==='function'&&(()=>{try{return KebunApp.srAvailable()}catch(e){return false}})());
+const OLDAPP=INAPP&&!NATIVE;
 /* pengenalan suara bawaan Android (aplikasi), dibuat mirip SpeechRecognition browser */
 class NativeSR{
   constructor(){this.lang='ar-SA';this.onresult=null;this.onend=null;this.onerror=null;this.done=false}
@@ -11497,7 +11499,7 @@ class NativeSR{
   stop(){try{KebunApp.srStop()}catch(e){}}
   abort(){this.done=true;try{KebunApp.srCancel()}catch(e){}}
 }
-const SR=WEB_SR||(NATIVE?NativeSR:null);
+const SR=NATIVE?NativeSR:(INAPP?null:WEB_SR);
 const CAN_SPEAK='speechSynthesis' in window&&typeof SpeechSynthesisUtterance!=='undefined';
 const CAN_REC=!!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia&&window.MediaRecorder);
 const QARI='Alafasy_128kbps';
@@ -11553,7 +11555,7 @@ function pKoreksi(){
   const sOpt=SUR.map(x=>'<option value="'+x.id+'"'+(x.id===st.s?' selected':'')+'>'+x.id+'. '+esc(x.tl)+'</option>').join('');
   const aOpt=Array.from({length:n},(_,i)=>'<option value="'+(i+1)+'"'+(i+1===st.a?' selected':'')+'>Ayat '+(i+1)+'</option>').join('');
   setTimeout(()=>{paintWords();setMode(st.mode);drawWave();watch()},0);
-  const unsup=!SR?'<div class="card solid kr-warn" role="alert"><b>Browser ini belum mendukung pengenalan suara.</b><p class="small" style="margin:6px 0 0">Buka Kebun Murojaah lewat Google Chrome (Android atau komputer) supaya koreksi bacaan bisa dipakai. Kamu tetap bisa membaca ayat dan mendengarkan contoh dari qari di sini.</p></div>':'';
+  const unsup=OLDAPP?'<div class="card solid kr-warn" role="alert"><b>Aplikasi Android kamu masih versi lama.</b><p class="small" style="margin:6px 0 0">Versi lama belum punya izin mikrofon dan mesin pengenalan suara, jadi koreksi bacaan belum bisa dipakai di sini. Pasang APK terbaru (lihat panduan), atau sementara buka Kebun Murojaah lewat Google Chrome.</p></div>':!SR?'<div class="card solid kr-warn" role="alert"><b>Browser ini belum mendukung pengenalan suara.</b><p class="small" style="margin:6px 0 0">Buka Kebun Murojaah lewat Google Chrome (Android atau komputer) supaya koreksi bacaan bisa dipakai. Kamu tetap bisa membaca ayat dan mendengarkan contoh dari qari di sini.</p></div>':'';
   return '<div class="ribbon"><span class="star">'+ico('star')+'</span><h2>Koreksi Murojaah</h2></div>'+unsup
   +'<div id="krRoot" class="kr" data-mode="'+st.mode+'">'
   +'<div class="card cream kr-pick"><div class="field"><label for="krS">Surah</label><select id="krS">'+sOpt+'</select></div><div class="field"><label for="krA">Ayat</label><select id="krA">'+aOpt+'</select></div></div>'
@@ -11654,7 +11656,7 @@ function passes(r){
   return false;
 }
 async function startListen(){
-  if(!SR){setMsg('Browser ini belum mendukung pengenalan suara. Gunakan Google Chrome.','warn');return}
+  if(!SR){setMsg(OLDAPP?'Aplikasi Android masih versi lama. Pasang APK terbaru, atau buka lewat Google Chrome.':'Browser ini belum mendukung pengenalan suara. Gunakan Google Chrome.','warn');return}
   if(st.mode==='listening')return;
   stopAudio();st.gen++;
   st.heard='';st.res=[];st.retried=false;showHeard('');paintWords();
@@ -11686,7 +11688,7 @@ function startRec(){
     if(fatal==='language-not-supported'){closeMic();setMode('idle');setMsg('Bahasa Arab belum tersedia untuk pengenalan suara di perangkat ini. Aktifkan bahasa Arab di pengaturan suara Google/Gboard.','warn');return}
     if(fatal==='audio-capture'&&st.stream&&!st.noWave){/* mikrofon bentrok: ulangi tanpa gelombang & rekaman */
       st.noWave=true;closeMic();setMsg('Mikrofon dipakai bersama, gelombang & rekaman dimatikan sementara.','warn');startRec();return}
-    if(fatal==='not-allowed'||fatal==='service-not-allowed'){closeMic();setMode('idle');setMsg('Izin mikrofon ditolak. Aktifkan izin mikrofon di pengaturan browser, lalu coba lagi.','warn');return}
+    if(fatal==='not-allowed'||fatal==='service-not-allowed'){closeMic();setMode('idle');setMsg(NATIVE?'Izinkan mikrofon pada kotak yang muncul, lalu tekan Mulai Murojaah lagi. Kalau kotaknya tidak muncul: Pengaturan HP > Aplikasi > Kebun Murojaah > Izin > Mikrofon.':'Izin mikrofon ditolak. Aktifkan izin mikrofon di pengaturan browser, lalu coba lagi.','warn');return}
     if(fatal==='network'){closeMic();setMode('idle');setMsg('Pengenalan suara butuh koneksi internet. Periksa jaringanmu lalu coba lagi.','warn');return}
     judge();
   };
@@ -11699,8 +11701,17 @@ function startRec(){
     if(now-t0>120000)finishListen(rec);
   },400);
 }
-function finishListen(rec){try{rec.stop()}catch(e){}}
-function stopListen(){if(st.rec)finishListen(st.rec);else{setMode('idle');closeMic()}}
+function finishListen(rec){
+  try{rec.stop()}catch(e){}
+  const g=st.gen;
+  setTimeout(()=>{/* jaga-jaga: mesin suara macet & onend tak pernah datang */
+    if(g!==st.gen||st.mode!=='listening')return;
+    try{rec.abort&&rec.abort()}catch(e){}
+    try{rec.onend&&rec.onend()}catch(e){}
+    if(st.mode==='listening'&&g===st.gen){judge()}
+  },1400);
+}
+function stopListen(){if(st.rec&&st.mode==='listening')finishListen(st.rec);else{setMode('idle');closeMic()}}
 function judge(){
   closeMic();
   if(!norm(st.heard)){setMode('idle');st.res=[];paintWords();
