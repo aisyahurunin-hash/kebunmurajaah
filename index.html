@@ -2204,6 +2204,12 @@ html.wd-open,html.wd-open body{overflow:hidden}
 @keyframes krfall{to{transform:translateY(260px) rotate(540deg);opacity:0}}
 @media (prefers-reduced-motion:reduce){.kr-burst{display:none}}
 
+/* ===== ringankan animasi latar (mode hemat = bawaan) ===== */
+html[data-perf="1"] #ktScene .kt-sun,html[data-perf="2"] #ktScene .kt-sun,html[data-perf="1"] #ktScene .kt-br,html[data-perf="2"] #ktScene .kt-br,html[data-perf="1"] #ktScene .kt-cl,html[data-perf="2"] #ktScene .kt-cl,html[data-perf="1"] #ktScene .kt-bd,html[data-perf="2"] #ktScene .kt-bd{animation:none!important;will-change:auto!important}
+html[data-perf="1"] #ktScene .kt-p:nth-child(n+9),html[data-perf="2"] #ktScene .kt-p:nth-child(n+9){display:none!important}
+html.wd-open #ktScene,html.pk-open #ktScene{display:none!important}
+@media (prefers-reduced-motion:reduce){#ktScene *{animation:none!important}}
+
 </style>
 </head>
 <body>
@@ -10019,7 +10025,7 @@ startApp();
 const CBH=(function(){
 "use strict";
 const TAU=Math.PI*2,PI=Math.PI;
-const BR='#7d5148';
+const BR='#7d5148';var API;
 const P2=fn=>{const p=new Path2D();fn(p);return p};
 const rr=(p,x,y,w,h,r)=>{p.moveTo(x+r,y);p.lineTo(x+w-r,y);p.quadraticCurveTo(x+w,y,x+w,y+r);p.lineTo(x+w,y+h-r);p.quadraticCurveTo(x+w,y+h,x+w-r,y+h);p.lineTo(x+r,y+h);p.quadraticCurveTo(x,y+h,x,y+h-r);p.lineTo(x,y+r);p.quadraticCurveTo(x,y,x+r,y);p.closePath()};
 const el=(p,cx,cy,rx,ry,rot)=>{rot=rot||0;p.moveTo(cx+rx*Math.cos(rot),cy+rx*Math.sin(rot));p.ellipse(cx,cy,rx,ry,rot,0,TAU);p.closePath()};
@@ -10033,7 +10039,7 @@ function cel(c,p,fill,o){
   o=o||{};const lw=o.lw==null?1.7:o.lw;
   if(fill){c.fillStyle=fill;c.fill(p)}
   if(o.pat){c.save();c.clip(p);o.pat(c);c.restore()}
-  if(fill&&o.sh!==false){c.save();c.clip(p);const big=new Path2D();big.rect(-500,-500,1000,1000);big.addPath(p,DM(o.dx==null?-1.6:o.dx,o.dy==null?-2.2:o.dy));c.fillStyle='rgba(120,60,50,'+(o.sa||.1)+')';c.fill(big,'evenodd');c.restore()}
+  if(fill&&o.sh!==false&&!API.flat){c.save();c.clip(p);const big=new Path2D();big.rect(-150,-150,300,300);big.addPath(p,DM(o.dx==null?-1.6:o.dx,o.dy==null?-2.2:o.dy));c.fillStyle='rgba(120,60,50,'+(o.sa||.1)+')';c.fill(big,'evenodd');c.restore()}
   if(lw){c.lineWidth=lw;c.strokeStyle=o.oc||(fill?dk(fill,.6):BR);c.lineJoin='round';c.lineCap='round';c.stroke(p)}
 }
 const line=(c,pts,col,w)=>{c.beginPath();c.moveTo(pts[0],pts[1]);for(let i=2;i<pts.length;i+=2)c.lineTo(pts[i],pts[i+1]);c.strokeStyle=col||BR;c.lineWidth=w||1.2;c.lineCap='round';c.lineJoin='round';c.stroke()};
@@ -10061,7 +10067,8 @@ const SKINS=['#ffe6d8','#fddcc6','#f5c9a6','#dca883','#b98462','#8d6045'];
 const HAIRC=['#3d3035','#7b4d3c','#c9733f','#f4b84f','#f8e8b0','#fbfbfb','#c8b6ee','#ff9fbc','#8fb9ef','#56628f','#9b9aa8','#5aa27a'];
 const PASTEL=['#f7c1d3','#f6e7d2','#bfe6d4','#d8c9f1','#bfdcf5','#fbe59a','#fbc9a9','#ffffff','#b7d3a8','#b88a6a','#4a4046','#b05a6a'];
 const PASTEL_N=['Pink','Krem','Mint','Lilac','Biru muda','Kuning','Peach','Putih','Hijau sage','Cokelat','Hitam','Marun'];
-return {TAU,PI,BR,P2,rr,el,DM,dk,lt,cel,line,dot,star5,heart,sparkle,daisy,strawberry,smileCloud,PAT,SKINS,HAIRC,PASTEL,PASTEL_N};
+API={flat:false,TAU,PI,BR,P2,rr,el,DM,dk,lt,cel,line,dot,star5,heart,sparkle,daisy,strawberry,smileCloud,PAT,SKINS,HAIRC,PASTEL,PASTEL_N};
+return API;
 })();
 
 /* ---- rambut + wajah (CBX = bagian dari CB) ---- */
@@ -10500,7 +10507,7 @@ function pose(state,t,o){
   return P;
 }
 function drawPlayer(c,x,y,s,dir,av,st,t,o){
-  o=o||{};const P=pose(st,t,o);
+  o=o||{};const P=pose(st,t,o);CBH.flat=o.flat!==undefined?!!o.flat:s<1;
   c.save();c.translate(x,y);if(dir<0)c.scale(-1,1);
   if(o.ghost){drawTinted(c,av,P,s,'rgba(255,120,150,.9)',o.alpha==null?.6:o.alpha)}
   else{
@@ -10720,7 +10727,7 @@ let GM=null;const K={left:false,right:false,jump:false};
 const AV=()=>{try{return CBUI.av()}catch(e){return CB.defAv()}};
 
 function open(n,opt){
-  close();
+  close();document.documentElement.classList.add('pk-open');
   const W=buildLevel(n),th=W.theme;
   const fs=document.createElement('div');fs.id='pkFS';fs.className='pkfs';fs.setAttribute('role','application');fs.setAttribute('aria-label','Game parkour sambung ayat');
   fs.innerHTML='<canvas id="pkCv"></canvas><div class="pk-hud"><div class="pk-pill" id="pkHearts"></div><div class="pk-pill pk-mid" id="pkProg"><i></i><b></b></div><div class="pk-btns"><span class="pk-pill" id="pkStars">★ 0</span><button class="pk-b" id="pkSnd" type="button" aria-label="Suara">♪</button><button class="pk-b" id="pkPause" type="button" aria-label="Jeda">❚❚</button><button class="pk-b" id="pkExit" type="button" aria-label="Keluar">✕</button></div></div>'
@@ -10753,7 +10760,7 @@ function open(n,opt){
   try{S.pk.plays++;save()}catch(e){}
 }
 function close(){
-  PKA.stop();
+  PKA.stop();document.documentElement.classList.remove('pk-open');
   if(!GM)return;cancelAnimationFrame(GM.raf);
   window.removeEventListener('resize',resize);window.removeEventListener('keydown',kd);window.removeEventListener('keyup',ku);document.removeEventListener('visibilitychange',vis);
   try{if(document.fullscreenElement)document.exitFullscreen()}catch(e){}
@@ -10761,7 +10768,7 @@ function close(){
 }
 function vis(){if(GM&&document.hidden&&GM.mode==='play'&&!GM.paused)pauseMenu(true)}
 function resize(){
-  if(!GM)return;const dpr=Math.min(2,window.devicePixelRatio||1),w=window.innerWidth,h=window.innerHeight;
+  if(!GM)return;const dpr=Math.min(1.5,window.devicePixelRatio||1),w=window.innerWidth,h=window.innerHeight;
   GM.cv.width=Math.round(w*dpr);GM.cv.height=Math.round(h*dpr);GM.dpr=dpr;GM.w=w;GM.h=h;
   GM.S=clamp(Math.min(h/380,w/470),.6,2.1);GM.gyScr=h>w?.64:.74;
 }
@@ -11309,7 +11316,7 @@ function drawRoom(c,t,W,H){
 }
 let roomRO=null;
 function sizeRoom(){
-  const cv=document.getElementById('cbRoom');if(!cv)return;const r=cv.parentElement.getBoundingClientRect(),d=Math.min(2,window.devicePixelRatio||1);
+  const cv=document.getElementById('cbRoom');if(!cv)return;const r=cv.parentElement.getBoundingClientRect(),d=Math.min(1.25,window.devicePixelRatio||1);
   const w=Math.max(200,Math.round(r.width*d)),h=Math.max(200,Math.round(r.height*d));if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h}
 }
 function startRoom(){
@@ -11318,7 +11325,7 @@ function startRoom(){
     const cv=document.getElementById('cbRoom');
     if(!cv){roomRaf=0;return}
     roomRaf=requestAnimationFrame(lp);
-    if(ts-last<33)return;last=ts;
+    if(document.hidden||ts-last<42)return;last=ts;
     drawRoom(cv.getContext('2d'),(performance.now()-roomT0)/1000,cv.width,cv.height);
   };
   roomRaf=requestAnimationFrame(lp);
@@ -11433,7 +11440,7 @@ function pParkour(){
 }
 function startMprev(){
   if(mprev)return;const t0=performance.now();
-  const lp=()=>{const cv=document.getElementById('pkMprev');if(!cv||cur!=='games'){mprev=0;return}mprev=requestAnimationFrame(lp);
+  let lastM=0;const lp=ts=>{const cv=document.getElementById('pkMprev');if(!cv||cur!=='games'||document.hidden||document.documentElement.classList.contains('pk-open')){mprev=0;if(cv&&cur==='games'&&document.hidden)setTimeout(startMprev,800);return}mprev=requestAnimationFrame(lp);if(ts-lastM<50)return;lastM=ts;
     const c=cv.getContext('2d'),t=(performance.now()-t0)/1000;c.clearRect(0,0,220,220);CB.drawPlayer(c,110,196,1.45,1,av(),'run',t,{rate:15});};
   mprev=requestAnimationFrame(lp);
 }
@@ -11494,7 +11501,7 @@ const SR=WEB_SR||(NATIVE?NativeSR:null);
 const CAN_SPEAK='speechSynthesis' in window&&typeof SpeechSynthesisUtterance!=='undefined';
 const CAN_REC=!!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia&&window.MediaRecorder);
 const QARI='Alafasy_128kbps';
-const st={s:1,a:1,mode:'idle',words:[],res:[],tries:0,ok:0,rec:null,stream:null,mr:null,chunks:[],userUrl:null,ctx:null,an:null,raf:0,auto:true,strict:'ketat',msg:'',tone:'',timer:0,lastRes:0,heard:'',nowAudio:null,gen:0,noWave:false,failMic:0};
+const st={s:1,a:1,mode:'idle',words:[],res:[],tries:0,ok:0,rec:null,stream:null,mr:null,chunks:[],userUrl:null,ctx:null,an:null,raf:0,auto:true,strict:'ketat',msg:'',tone:'',timer:0,lastRes:0,heard:'',nowAudio:null,gen:0,noWave:/Android|iPhone|iPad|iPod/i.test(navigator.userAgent),failMic:0,retried:false};
 const DIAC=/[ؐ-ًؚ-ٰٟۖ-ۭـ‌‍‎‏؜۞࣓-ࣿ]/g;
 function norm(s){
   return String(s||'').replace(DIAC,'').replace(/[آأإٱٲٳٵ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه').replace(/ؤ/g,'و').replace(/ئ/g,'ي').replace(/ک/g,'ك').replace(/ی/g,'ي').replace(/[^ء-غف-ي]/g,'');
@@ -11526,6 +11533,7 @@ const url=(s,a)=>'https://everyayah.com/data/'+QARI+'/'+p3(s)+p3(a)+'.mp3';
 /* ---------- tampilan ---------- */
 const $k=id=>document.getElementById(id);
 function setMsg(t,tone){st.msg=t;st.tone=tone||'';const e=$k('krMsg');if(e){e.textContent=t;e.className='kr-msg '+(tone||'')}}
+function showHeard(t){const e=$k('krHeard');if(e)e.textContent=t&&String(t).trim()?'Terdengar: '+String(t).trim():''}
 function paintWords(){
   const box=$k('krAyat');if(!box)return;
   box.innerHTML=st.words.map((w,i)=>'<span class="kr-w'+(w.n?'':' sk')+(st.res[i]==='ok'?' ok':st.res[i]==='bad'?' bad':'')+'">'+esc(w.w)+'</span>').join(' ');
@@ -11551,14 +11559,14 @@ function pKoreksi(){
   +'<div class="card cream kr-pick"><div class="field"><label for="krS">Surah</label><select id="krS">'+sOpt+'</select></div><div class="field"><label for="krA">Ayat</label><select id="krA">'+aOpt+'</select></div></div>'
   +'<div class="card kr-card"><div id="krAyat" class="kr-ayat ar" dir="rtl" lang="ar" aria-label="Teks ayat"></div><p class="small muted kr-tr" id="krTr">'+esc(ayatTr(st.s,st.a))+'</p>'
   +'<div class="kr-legend small"><span class="kr-w ok">benar</span><span class="kr-w bad">perlu diulang</span></div></div>'
-  +'<div class="card solid kr-wave"><canvas id="krWave" width="640" height="96" aria-label="Gelombang suara mikrofon"></canvas><p id="krMsg" class="kr-msg" role="status" aria-live="polite">'+esc(st.msg||'Tekan "Mulai Murojaah", lalu bacakan ayat di atas.')+'</p></div>'
+  +'<div class="card solid kr-wave"><canvas id="krWave" width="640" height="96" aria-label="Gelombang suara mikrofon"></canvas><p id="krMsg" class="kr-msg" role="status" aria-live="polite">'+esc(st.msg||'Tekan "Mulai Murojaah", lalu bacakan ayat di atas.')+'</p><p id="krHeard" class="small muted kr-heard" dir="auto" aria-live="polite"></p></div>'
   +'<div class="kr-btns"><button type="button" id="krStart" class="btn y kr-main" data-act="krstart"'+(SR?'':' disabled')+'>Mulai Murojaah</button>'
   +'<button type="button" id="krListen" class="btn" data-act="krlisten">Dengarkan Qari</button>'
   +'<button type="button" id="krCmp" class="btn" data-act="krcmp"'+(st.userUrl?'':' disabled')+'>Dengarkan &amp; Bandingkan</button></div>'
   +'<div class="kr-nav"><button type="button" class="btn sm ghost" data-act="krprev">Ayat sebelumnya</button><button type="button" class="btn sm ghost" data-act="krnext">Ayat berikutnya</button></div>'
   +'<div class="card cream kr-opt"><label class="kr-sw"><input type="checkbox" id="krAuto"'+(st.auto?' checked':'')+'> Lanjut otomatis ke ayat berikutnya saat bacaan benar</label>'
   +'<div class="field" style="margin-top:8px"><label for="krStrict">Ketelitian</label><select id="krStrict"><option value="ketat"'+(st.strict==='ketat'?' selected':'')+'>Ketat (semua kata harus cocok)</option><option value="sedang"'+(st.strict==='sedang'?' selected':'')+'>Sedang (boleh 1 kata meleset)</option></select></div>'
-  +''+(NATIVE?'<p class="small muted" style="margin:8px 0 0">Di aplikasi, gelombang suara dan rekaman untuk perbandingan belum tersedia. Koreksi bacaan dan contoh qari tetap jalan.</p>':'')+'<p class="small muted" style="margin:8px 0 0">Pengenalan suara dari browser tidak selalu sempurna, jadi hasilnya sebagai bantuan belajar. Pelafalan, mad, dan dengung tetap dicek bersama guru.</p></div>'
+  +''+(appVer()?'<p class="small muted" style="margin:8px 0 0">Versi aplikasi Android: '+esc(appVer())+(NATIVE?' (pengenalan suara bawaan aktif)':' (belum mendukung pengenalan suara, perlu APK terbaru)')+'</p>':'')+(NATIVE?'<p class="small muted" style="margin:8px 0 0">Di aplikasi, gelombang suara dan rekaman untuk perbandingan belum tersedia. Koreksi bacaan dan contoh qari tetap jalan.</p>':'')+'<p class="small muted" style="margin:8px 0 0">Pengenalan suara dari browser tidak selalu sempurna, jadi hasilnya sebagai bantuan belajar. Pelafalan, mad, dan dengung tetap dicek bersama guru.</p></div>'
   +'<p class="small muted">Dipakai: '+st.ok+' ayat benar pada sesi ini.</p></div>';
 }
 
@@ -11649,7 +11657,7 @@ async function startListen(){
   if(!SR){setMsg('Browser ini belum mendukung pengenalan suara. Gunakan Google Chrome.','warn');return}
   if(st.mode==='listening')return;
   stopAudio();st.gen++;
-  st.heard='';st.res=[];paintWords();
+  st.heard='';st.res=[];st.retried=false;showHeard('');paintWords();
   setMode('listening');setMsg('Mendengarkan... bacakan ayatnya dengan jelas.','');
   const micOK=NATIVE?false:await openMic();
   if(st.mode!=='listening'){closeMic();return}
@@ -11665,14 +11673,17 @@ function startRec(){
   rec.onresult=e=>{
     if(g!==st.gen)return;
     let t='';for(let i=0;i<e.results.length;i++)t+=' '+e.results[i][0].transcript;
-    st.heard=t;st.lastRes=Date.now();
+    st.heard=t;st.lastRes=Date.now();showHeard(t);
     const r=evaluateLive(false);
     if(r.total&&r.miss===0&&st.strict==='ketat'||(st.strict==='sedang'&&passes(r)&&r.spoken>=r.total-1))finishListen(rec);
   };
-  rec.onerror=e=>{fatal=e.error||'error'};
+  rec.onerror=e=>{fatal=(e&&e.error)||'error'};
   rec.onend=()=>{
     if(ended)return;ended=true;clearInterval(st.timer);
     if(g!==st.gen||st.mode!=='listening')return;
+    if((fatal==='audio-capture'||fatal==='no-speech')&&st.stream&&!st.noWave&&!st.retried){
+      st.retried=true;st.noWave=true;closeMic();setMsg('Mencoba lagi tanpa gelombang suara... bacakan ayatnya.','warn');startRec();return}
+    if(fatal==='language-not-supported'){closeMic();setMode('idle');setMsg('Bahasa Arab belum tersedia untuk pengenalan suara di perangkat ini. Aktifkan bahasa Arab di pengaturan suara Google/Gboard.','warn');return}
     if(fatal==='audio-capture'&&st.stream&&!st.noWave){/* mikrofon bentrok: ulangi tanpa gelombang & rekaman */
       st.noWave=true;closeMic();setMsg('Mikrofon dipakai bersama, gelombang & rekaman dimatikan sementara.','warn');startRec();return}
     if(fatal==='not-allowed'||fatal==='service-not-allowed'){closeMic();setMode('idle');setMsg('Izin mikrofon ditolak. Aktifkan izin mikrofon di pengaturan browser, lalu coba lagi.','warn');return}
@@ -11692,7 +11703,9 @@ function finishListen(rec){try{rec.stop()}catch(e){}}
 function stopListen(){if(st.rec)finishListen(st.rec);else{setMode('idle');closeMic()}}
 function judge(){
   closeMic();
-  if(!norm(st.heard)){setMode('idle');setMsg('Suaramu belum terdengar. Coba lagi lebih dekat ke mikrofon.','warn');st.res=[];paintWords();return}
+  if(!norm(st.heard)){setMode('idle');st.res=[];paintWords();
+    if(String(st.heard).trim())setMsg('Suaramu terdengar tapi bukan huruf Arab. Pastikan bahasa pengenalan suara perangkat mendukung Arab, lalu coba lagi.','warn');
+    else setMsg('Belum ada bacaan yang dikenali. Bacakan ayat dengan jelas setelah tulisan Mendengarkan muncul, lalu coba lagi.','warn');return}
   const r=evaluateLive(true);st.tries++;
   if(passes(r)){
     if(r.miss){st.res=st.res.map(x=>x==='bad'?'ok':x);paintWords()}
@@ -11738,6 +11751,7 @@ function cleanup(){
   st.gen++;clearInterval(st.timer);if(st.rec){try{st.rec.onresult=null;st.rec.onend=null;st.rec.onerror=null;st.rec.abort()}catch(e){}st.rec=null}
   closeMic();stopAudio();st.mode='idle';
 }
+function appVer(){try{return window.KebunApp&&KebunApp.version?KebunApp.version():''}catch(e){return ''}}
 function watch(){
   clearInterval(st.wt);st.wt=setInterval(()=>{if(cur!=='koreksi'&&(st.mode!=='idle'||st.nowAudio)){cleanup();setMode('idle')}if(cur!=='koreksi')clearInterval(st.wt)},700);
 }

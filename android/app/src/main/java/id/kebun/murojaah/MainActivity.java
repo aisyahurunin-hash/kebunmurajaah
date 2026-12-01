@@ -350,7 +350,7 @@ public class MainActivity extends Activity {
 
         @JavascriptInterface
         public String version() {
-            return "8.3";
+            return "8.4";
         }
 
         @JavascriptInterface
