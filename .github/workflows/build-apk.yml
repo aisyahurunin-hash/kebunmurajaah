@@ -6,6 +6,8 @@ on:
     paths:
       - '**/settings.gradle'
       - '**/MainActivity.java'
+      - '**/AndroidManifest.xml'
+      - 'icon-512.png'
       - '.github/workflows/build-apk.yml'
 
 permissions:
@@ -29,6 +31,20 @@ jobs:
           D=$(dirname "$F")
           echo "Folder proyek: $D"
           echo "ADIR=$D" >> "$GITHUB_ENV"
+
+      - name: Buat ikon aplikasi dari icon-512.png
+        run: |
+          if [ -f icon-512.png ]; then
+            R="$ADIR/app/src/main/res"
+            for s in "mdpi 48" "hdpi 72" "xhdpi 96" "xxhdpi 144" "xxxhdpi 192"; do
+              set -- $s
+              mkdir -p "$R/mipmap-$1"
+              convert icon-512.png -resize ${2}x${2} "$R/mipmap-$1/ic_launcher.png"
+            done
+            echo "Ikon dibuat dari icon-512.png"
+          else
+            echo "icon-512.png tidak ada, pakai ikon bawaan"
+          fi
 
       - name: Pasang Java
         uses: actions/setup-java@v5
