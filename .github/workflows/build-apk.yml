@@ -33,15 +33,20 @@ jobs:
           echo "ADIR=$D" >> "$GITHUB_ENV"
 
       - name: Buat ikon aplikasi dari icon-512.png
+        continue-on-error: true
         run: |
           if [ -f icon-512.png ]; then
-            R="$ADIR/app/src/main/res"
-            for s in "mdpi 48" "hdpi 72" "xhdpi 96" "xxhdpi 144" "xxxhdpi 192"; do
-              set -- $s
-              mkdir -p "$R/mipmap-$1"
-              convert icon-512.png -resize ${2}x${2} "$R/mipmap-$1/ic_launcher.png"
-            done
-            echo "Ikon dibuat dari icon-512.png"
+            pip install --quiet pillow
+            python3 - <<'PY'
+          import os
+          from PIL import Image
+          im = Image.open("icon-512.png").convert("RGBA")
+          R = os.environ["ADIR"] + "/app/src/main/res"
+          for d, s in [("mdpi",48),("hdpi",72),("xhdpi",96),("xxhdpi",144),("xxxhdpi",192)]:
+              os.makedirs(R + "/mipmap-" + d, exist_ok=True)
+              im.resize((s, s), Image.LANCZOS).save(R + "/mipmap-" + d + "/ic_launcher.png")
+          print("Ikon dibuat dari icon-512.png")
+          PY
           else
             echo "icon-512.png tidak ada, pakai ikon bawaan"
           fi
