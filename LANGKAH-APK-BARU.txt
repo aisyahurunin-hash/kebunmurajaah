@@ -1,22 +1,23 @@
-KENAPA APK-MU MASIH LAMA
-APK yang kamu pasang dibuat dari kode Android yang lama (tidak ada izin mikrofon, tidak ada mesin pengenal suara, ikon lama).
-Mengganti index.html saja TIDAK mengubah APK. Folder "android" di GitHub harus diganti, lalu APK dibuild ulang.
+KENAPA APK-MU MASIH 8.0
+APK dibuat dari folder "android" di repo. Kalau folder itu tidak ikut terganti (atau terupload bersarang, mis. "kebun-murojaah-v28/android"), APK yang jadi tetap yang lama.
+Workflow baru ini otomatis memilih folder yang berisi kode terbaru dan GAGAL dengan pesan merah yang jelas kalau tidak menemukannya.
 
-CARA A (paling gampang, pakai komputer)
-1. Buka repo kebunmurajaah di GitHub > Add file > Upload files.
-2. Seret ke situ: index.html, service-worker.js, icon-512.png, icon-192.png, icon-maskable-512.png, DAN folder "android" (seluruh isinya), DAN folder ".github" (isinya build-apk.yml). JANGAN timpa firebase-config.js.
-3. Commit changes. Build APK otomatis jalan.
+CARA A (komputer, paling gampang)
+1. GitHub repo kebunmurajaah > Add file > Upload files.
+2. Seret ISI zip ini (bukan folder pembungkusnya): index.html, service-worker.js, icon-512.png, icon-192.png, icon-maskable-512.png, folder "android", folder ".github". JANGAN timpa firebase-config.js.
+3. Commit changes.
+4. Kalau sebelumnya pernah terupload folder bersarang, hapus folder yang salah itu di GitHub.
 
-CARA B (pakai HP, tanpa folder)
-1. Upload index.html, service-worker.js, icon-512.png (Add file > Upload files).
-2. Buka file android/app/src/main/java/id/kebun/murojaah/MainActivity.java di GitHub > ikon pensil > hapus semua isi > tempel isi MainActivity.java dari zip ini > Commit.
-3. Sama untuk android/app/src/main/AndroidManifest.xml (tempel isi AndroidManifest.xml dari zip).
-4. Sama untuk android/app/build.gradle (tempel isi dari zip).
-5. Sama untuk .github/workflows/build-apk.yml (tempel isi dari zip).
+CARA B (HP, tempel per file)
+1. Upload index.html, service-worker.js, icon-512.png.
+2. Edit (ikon pensil) lalu tempel isi dari zip untuk 4 file ini:
+   android/app/src/main/java/id/kebun/murojaah/MainActivity.java
+   android/app/src/main/AndroidManifest.xml
+   android/app/build.gradle
+   .github/workflows/build-apk.yml
 
 SETELAH ITU
-1. Tab Actions > tunggu "Bangun APK Kebun Murojaah" centang hijau (3-6 menit). Kalau tidak jalan sendiri: klik workflow itu > Run workflow.
-2. Tab Releases (kanan atas halaman repo) > rilis terbaru > unduh KebunMurojaah.apk.
-3. Hapus aplikasi lama dulu, lalu pasang APK baru (kalau gagal "tidak kompatibel/konflik", itu sebabnya).
-4. Buka aplikasi > menu Koreksi Murojaah. Di bagian bawah harus tertulis "Versi aplikasi Android: 8.4 (pengenalan suara bawaan aktif)".
-5. Tekan Mulai Murojaah > izinkan Mikrofon.
+1. Tab Actions > klik run terbaru. Lihat langkah "Cari folder proyek Android": harus tertulis "Folder proyek dipakai: ./android". Tunggu centang hijau (3-6 menit). Kalau tidak jalan sendiri: Run workflow.
+2. Tab Releases > rilis terbaru (angka paling besar) > unduh KebunMurojaah.apk.
+3. Hapus aplikasi lama dulu, lalu pasang APK baru.
+4. Buka menu Koreksi Murojaah. Di bagian bawah harus tertulis "Versi aplikasi Android: 8.4 (pengenalan suara bawaan aktif)". Kalau tidak ada tulisan itu, APK yang terpasang masih yang lama.
