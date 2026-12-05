@@ -20,17 +20,23 @@ jobs:
       - name: Ambil kode
         uses: actions/checkout@v4
 
-      - name: Cari folder proyek Android
+      - name: Cari folder proyek Android (yang terbaru)
         run: |
           echo "Isi repo:"; ls -la
-          F=$(find . -name settings.gradle -not -path '*/node_modules/*' | head -n 1)
-          if [ -z "$F" ]; then
-            echo "::error::File settings.gradle tidak ditemukan. Folder android belum terupload ke repo ini."
+          echo "Semua settings.gradle yang ada:"
+          find . -name settings.gradle -not -path '*/node_modules/*'
+          BEST=""
+          for F in $(find . -name settings.gradle -not -path '*/node_modules/*'); do
+            D=$(dirname "$F")
+            if grep -rqs "srStart" "$D/app/src" 2>/dev/null; then BEST="$D"; fi
+          done
+          if [ -z "$BEST" ]; then
+            echo "::error::Tidak ada folder android yang berisi kode terbaru (srStart). MainActivity.java belum terganti. Lihat daftar settings.gradle di atas: kemungkinan folder android terupload ke tempat yang salah (bersarang)."
             exit 1
           fi
-          D=$(dirname "$F")
-          echo "Folder proyek: $D"
-          echo "ADIR=$D" >> "$GITHUB_ENV"
+          echo "Folder proyek dipakai: $BEST"
+          echo "ADIR=$BEST" >> "$GITHUB_ENV"
+          grep -n "versionName" "$BEST/app/build.gradle" || true
 
       - name: Buat ikon aplikasi dari icon-512.png
         continue-on-error: true
