@@ -11562,10 +11562,25 @@ class NativeSR{
   constructor(){this.lang='ar-SA';this.onresult=null;this.onend=null;this.onerror=null;this.done=false}
   start(){
     const me=this;this.done=false;
+    me.last='';
     window.__krNative=function(t,d){
       if(me.done)return;
-      if(t==='partial'||t==='final'){if(me.onresult)me.onresult({results:[[{transcript:d}]]});if(t==='final'&&!me.done){me.done=true;if(me.onend)me.onend()}}
-      else if(t==='error'){me.done=true;if(me.onerror)me.onerror({error:d});if(me.onend)me.onend()}
+      d=String(d==null?'':d);
+      if(t==='partial'){if(d.trim()){me.last=d;if(me.onresult)me.onresult({results:[[{transcript:d}]]})}}
+      else if(t==='final'){
+        /* hasil akhir kosong (sering saat berhenti) jangan menimpa teks yang sudah terdengar */
+        const txt=d.trim()?d:me.last;
+        me.done=true;
+        if(txt&&me.onresult)me.onresult({results:[[{transcript:txt}]]});
+        if(me.onend)me.onend();
+      }
+      else if(t==='error'){
+        me.done=true;
+        /* "tidak ada yang cocok" tapi sebelumnya sudah ada teks: pakai teks itu */
+        if(me.last.trim()&&(d==='no-speech'||d==='audio-capture')){if(me.onresult)me.onresult({results:[[{transcript:me.last}]]})}
+        else if(me.onerror)me.onerror({error:d});
+        if(me.onend)me.onend();
+      }
     };
     try{KebunApp.srStart(this.lang)}catch(e){this.done=true;if(this.onerror)this.onerror({error:'service-not-allowed'});if(this.onend)this.onend()}
   }
@@ -11766,6 +11781,7 @@ function startRec(){
   rec.onresult=e=>{
     if(g!==st.gen)return;
     let t='';for(let i=0;i<e.results.length;i++)t+=' '+e.results[i][0].transcript;
+    if(!t.trim()&&st.heard.trim())return;
     st.heard=t;st.lastRes=Date.now();showHeard(t);
     const r=evaluateLive(false);
     if(r.total&&r.miss===0&&st.strict==='ketat'||(st.strict==='sedang'&&passes(r)&&r.spoken>=r.total-1)){finishListen(rec);return}
