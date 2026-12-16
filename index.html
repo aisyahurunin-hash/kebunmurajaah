@@ -6464,7 +6464,7 @@ const annSeen=()=>{try{return localStorage.getItem(annSeenKey())===(ANN&&ANN.id)
   const oRP=renderPage;
   renderPage=function(){
     oRP();
-    const on=isAdmin();
+    const on=isAdmin()&&!!(window.__admOK&&window.__admOK());
     ['navAdmin','navAdminH'].forEach(id=>{const e=$('#'+id);if(e)e.hidden=!on});
   };
   /* pengumuman di beranda */
@@ -12891,7 +12891,7 @@ function wire(){
   const nb=document.getElementById('navAdmin');
   if(nb&&!document.getElementById('navOwner')){const b=document.createElement('button');b.type='button';b.id='navOwner';b.dataset.go='owner';b.hidden=true;b.innerHTML='<svg class="i"><use href="#i-owner"/></svg>panel owner';nb.after(b)}
   const oRP=renderPage;
-  renderPage=function(){oRP();const e=document.getElementById('navOwner');if(e)e.hidden=!isOwner()};
+  renderPage=function(){oRP();const e=document.getElementById('navOwner');if(e)e.hidden=!(isOwner()&&window.__admOK&&window.__admOK())};
   const oB=bootApp;
   bootApp=function(){const r=oB.apply(this,arguments);setTimeout(detect,400);return r};
   const og=go;
