@@ -12976,9 +12976,11 @@ const G2=(()=>{
   const hsl=(h,s,l,a)=>'hsla('+Math.round(h)+','+Math.round(s)+'%,'+Math.round(l)+'%,'+(a==null?1:a)+')';
 
   /* ---------- gambar pemandangan (palet siang) ---------- */
-  function drawScene(cv,W,H,dpr){
-    cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);
-    const c=cv.getContext('2d');c.scale(dpr,dpr);
+  function drawScene(host,W,H,dpr){
+    let c;
+    const mk=(x0,y0,w,h,cls)=>{const cv=document.createElement('canvas');cv.className=cls||'';cv.width=Math.ceil(w*dpr);cv.height=Math.ceil(h*dpr);
+      cv.style.cssText='left:'+x0+'px;top:'+y0+'px;width:'+w+'px;height:'+h+'px';const x=cv.getContext('2d');x.scale(dpr,dpr);x.translate(-x0,-y0);host.appendChild(cv);return{cv,x}};
+    const bgB=mk(0,0,W,H);c=bgB.x;
     const R=rngf(20261217),rr=(a,b)=>a+(b-a)*R(),pick=a=>a[(R()*a.length)|0];
     const Wv=Math.min(W,H*.62),ox=(W-Wv)/2,u=Wv/390;
     const info={};
@@ -12992,14 +12994,17 @@ const G2=(()=>{
       dabs(n,0,yTop-amp,W,H*.3,cols,3*u,11*u,.3);c.restore();return y};
     const yH1=hill(H*.30,H*.018,['#bfe3c9','#9fd1ae'],['hsla(150,40%,78%,A)','hsla(170,45%,82%,A)','hsla(120,35%,72%,A)'],260);
     /* pohon jauh bermahkota bunga */
-    const tree=(x,y,s,hue)=>{ell(x,y+s*.9,s*.12,s*.9,0,'#8a6a5a');for(let i=0;i<34;i++){const a=R()*TAU,d=R()*s*.62;ell(x+Math.cos(a)*d*1.1,y-s*.25+Math.sin(a)*d*.8,s*rr(.14,.3),s*rr(.12,.24),0,hsl(hue+rr(-14,14),rr(45,65),rr(62,80),.8))}};
+    const tree=(x,y,s,hue)=>{const L=mk(x-s*1.1,y-s*1.25,s*2.2,s*2.3,'g2sw g2tree');const sv=c;c=L.x;L.cv.style.setProperty('--oy','50% 93%');L.cv.style.setProperty('--a',(.9+R()*.7).toFixed(2)+'deg');L.cv.style.setProperty('--du',(3.6+R()*2).toFixed(2)+'s');L.cv.style.setProperty('--dl',(-R()*4).toFixed(2)+'s');
+      ell(x,y+s*.9,s*.12,s*.9,0,'#8a6a5a');for(let i=0;i<34;i++){const a=R()*TAU,d=R()*s*.62;ell(x+Math.cos(a)*d*1.1,y-s*.25+Math.sin(a)*d*.8,s*rr(.14,.3),s*rr(.12,.24),0,hsl(hue+rr(-14,14),rr(45,65),rr(62,80),.8))}c=sv};
     tree(ox+Wv*.05,H*.285,52*u,300);tree(ox+Wv*.94,H*.275,60*u,330);tree(ox+Wv*.80,H*.285,38*u,95);tree(ox+Wv*.14,H*.30,34*u,100);
     const yH2=hill(H*.355,H*.022,['#a5d99a','#7fc17d'],['hsla(110,45%,66%,A)','hsla(95,50%,72%,A)','hsla(140,40%,58%,A)'],340);
     /* ------ pondok pink (kiri) ------ */
     const cx=ox+Wv*.30,wC=Wv*.50,baseY=H*.425,wallH=wC*.36,wallTop=baseY-wallH;
     /* pohon ungu di belakang pondok */
+    {const L=mk(cx+wC*.42-wC*.4,wallTop-wC*.18-wC*.42,wC*.8,wC*.42+wC*.18+wC*.3,'g2sw g2tree');const sv=c;c=L.x;L.cv.style.setProperty('--oy','50% 100%');L.cv.style.setProperty('--a','.7deg');L.cv.style.setProperty('--du','4.4s');L.cv.style.setProperty('--dl','-1.3s');
     for(let i=0;i<46;i++){const a=R()*TAU,d=Math.sqrt(R())*wC*.3;ell(cx+wC*.42+Math.cos(a)*d,wallTop-wC*.18+Math.sin(a)*d*1.1,wC*rr(.04,.09),wC*rr(.04,.08),0,hsl(285+rr(-14,16),rr(32,50),rr(40,56),.85))}
-    ell(cx+wC*.42,wallTop+wC*.1,wC*.03,wC*.17,0,'#6b4a4d');
+    ell(cx+wC*.42,wallTop+wC*.1,wC*.03,wC*.17,0,'#6b4a4d');c=sv}
+    const bgF=mk(0,0,W,H);c=bgF.x;
     /* tembok */
     const wx0=cx-wC/2,wx1=cx+wC/2;
     c.save();c.beginPath();c.rect(wx0,wallTop,wC,wallH);const wg=c.createLinearGradient(0,wallTop,0,baseY);wg.addColorStop(0,'#f7bccb');wg.addColorStop(1,'#eea0b6');c.fillStyle=wg;c.fill();c.clip();
@@ -13084,7 +13089,11 @@ const G2=(()=>{
       tulip(x,y,s){const h=pick([345,320,20,300]);ell(x,y+s*.05,s*.28,s*.36,0,hsl(h,65,64));ell(x-s*.18,y-s*.1,s*.14,s*.3,-.3,hsl(h,70,72));ell(x+s*.18,y-s*.1,s*.14,s*.3,.3,hsl(h,70,72));ell(x,y-s*.05,s*.1,s*.26,0,hsl(h,75,80))}
     };
     const base=Wv/390;
+    const NB=5,mg=210*u,bandL=[];
+    for(let i=0;i<NB;i++){const t0=yA+(yB-yA)*i/NB,t1=yA+(yB-yA)*(i+1)/NB,hh=(t1-t0)+mg+18*u;const L=mk(0,t0-mg,W,hh,'g2sw');
+      L.cv.style.setProperty('--oy','50% '+((hh-14*u)/hh*100).toFixed(1)+'%');L.cv.style.setProperty('--a',(.5+i*.34).toFixed(2)+'deg');L.cv.style.setProperty('--du',(3.2+i*.5+R()).toFixed(2)+'s');L.cv.style.setProperty('--dl',(-R()*4).toFixed(2)+'s');bandL.push(L)}
     flowers.forEach(f=>{
+      c=bandL[Math.min(NB-1,Math.floor((f.y-yA)/(yB-yA)*NB))].x;
       const sc=(.32+Math.pow(f.k,1.15)*1.25)*base*pick([.85,1,1.15]);
       const sz=f.type==='dot'?15*sc:(f.type==='pom'?26*sc:f.type==='spike'?15*sc:22*sc);
       const stemH=(f.type==='dot'?18:30+R()*34)*sc*1.2;
@@ -13093,6 +13102,7 @@ const G2=(()=>{
       if(R()<.7)leaf(f.x+rr(-5,5)*sc,f.y-stemH*.4,10*sc,rr(-.9,.9));if(R()<.4)leaf(f.x+rr(-5,5)*sc,f.y-stemH*.65,8*sc,rr(-.9,.9));
       if(f.type==='spike')heads.spike(hx,hy+stemH*.08,sz,stemH*1.1);else heads[f.type](hx,hy,sz);
     });
+    {const hh=380*u+H*.1,L=mk(0,H-380*u,W,hh,'g2sw');L.cv.style.setProperty('--oy','50% 88%');L.cv.style.setProperty('--a','1.4deg');L.cv.style.setProperty('--du','4.2s');L.cv.style.setProperty('--dl','-2s');c=L.x}
     /* bunga besar di sudut depan (berbingkai) */
     const big=[[ox+Wv*-.02,H*1.0,1],[ox+Wv*.2,H*1.03,.8],[W-Wv*.0,H*1.0,1.05],[ox+Wv*.84,H*1.04,.8],[ox+Wv*.54,H*1.07,.65]];
     big.forEach((b,i)=>{const s=b[2]*Wv*.2,hx=b[0]+rr(-.05,.05)*Wv,hy=b[1]-s*(1.5+R()*.7);stem(b[0],b[1]+10,hx,hy,Math.max(3,s*.08));
@@ -13102,15 +13112,6 @@ const G2=(()=>{
     c.strokeStyle='rgba(30,100,50,.45)';c.lineWidth=2*u;for(let i=0;i<120;i++){const x=R()*W,h=rr(14,40)*u;c.beginPath();c.moveTo(x,H);c.quadraticCurveTo(x+rr(-6,6)*u,H-h*.6,x+rr(-14,14)*u,H-h);c.stroke()}
     info.W=W;info.H=H;info.u=u;info.ox=ox;info.Wv=Wv;info.yL=yL;
     return info;
-  }
-
-  /* ---------- salinan senja: kali ungu, mask alpha ---------- */
-  function duskOf(src,W,H,dpr){
-    const d=document.createElement('canvas');d.width=src.width;d.height=src.height;const c=d.getContext('2d');
-    c.drawImage(src,0,0);c.globalCompositeOperation='multiply';
-    const g=c.createLinearGradient(0,0,0,d.height);g.addColorStop(0,'rgba(150,125,215,1)');g.addColorStop(.4,'rgba(205,165,225,1)');g.addColorStop(.7,'rgba(245,195,205,1)');g.addColorStop(1,'rgba(185,150,205,1)');
-    c.fillStyle=g;c.fillRect(0,0,d.width,d.height);
-    c.globalCompositeOperation='destination-in';c.drawImage(src,0,0);return d;
   }
 
   /* ---------- suara kecil (WebAudio sendiri) ---------- */
@@ -13133,8 +13134,14 @@ const G2=(()=>{
 .g2 .g2cl::before,.g2 .g2cl::after{content:"";position:absolute;border-radius:50%;background:inherit}
 .g2 .g2cl::before{width:55%;height:150%;left:12%;top:-60%}.g2 .g2cl::after{width:45%;height:130%;right:10%;top:-40%}
 @keyframes g2cl{from{transform:translateX(-30vw)}to{transform:translateX(130vw)}}
-.g2 canvas{position:absolute;left:0;top:0;width:100%;height:100%;display:block}
-.g2 .g2day{opacity:0}
+.g2 .g2scene{position:absolute;inset:0;isolation:isolate;overflow:hidden}
+.g2 .g2host{position:absolute;inset:0}
+.g2 canvas{position:absolute;display:block}
+.g2 .g2tint{position:absolute;inset:0;pointer-events:none;mix-blend-mode:multiply;background:linear-gradient(#fff 0,#fff 24%,rgb(150,125,215) 36%,rgb(205,165,225) 55%,rgb(245,195,205) 76%,rgb(185,150,205) 100%)}
+.g2 .g2sw{transform-origin:var(--oy,50% 100%);animation:g2sway var(--du,4s) ease-in-out var(--dl,0s) infinite alternate;will-change:transform}
+@keyframes g2sway{from{transform:skewX(calc(var(--a,1deg)*-1)) translateX(-1px)}to{transform:skewX(var(--a,1deg)) translateX(2px)}}
+.g2 .g2tree.g2sw{animation-name:g2trs}
+@keyframes g2trs{from{transform:rotate(calc(var(--a,1deg)*-.8))}to{transform:rotate(calc(var(--a,1deg)*.8))}}
 .g2 .g2glow{position:absolute;border-radius:50%;pointer-events:none;mix-blend-mode:screen;background:radial-gradient(circle,rgba(255,226,140,.95) 0%,rgba(255,190,100,.55) 38%,rgba(255,170,90,0) 70%);animation:g2pulse 3.4s ease-in-out infinite}
 @keyframes g2pulse{50%{transform:scale(1.18);opacity:.75}}
 .g2 .g2bloom{position:absolute;border-radius:50%;pointer-events:none;mix-blend-mode:screen;animation:g2pulse 4s ease-in-out infinite}
@@ -13162,6 +13169,12 @@ const G2=(()=>{
 .g2 .g2fing{position:absolute;left:50%;top:60%;width:46px;height:46px;margin:-23px;border-radius:50%;border:3px solid rgba(255,255,255,.9);box-shadow:0 0 20px rgba(255,230,160,.9);pointer-events:none;animation:g2swipe 2.4s ease-in-out infinite;z-index:6}
 @keyframes g2swipe{0%{transform:translate(-80px,20px);opacity:0}15%{opacity:1}70%{transform:translate(80px,-20px);opacity:1}100%{transform:translate(90px,-24px);opacity:0}}
 .g2 .skip{z-index:30}
+.g2 .g2dl{position:absolute;border-radius:50% 50% 4px 4px/42% 42% 4px 4px;background:radial-gradient(ellipse at 50% 70%,#fff6c8,#ffd27a 60%,rgba(255,190,100,.5));box-shadow:0 0 22px 10px rgba(255,220,140,.8);opacity:0;transition:opacity .6s;pointer-events:none;mix-blend-mode:screen}
+.g2 .g2char{position:absolute;left:0;top:0;z-index:9;opacity:0;pointer-events:none;will-change:transform}
+.g2 .g2char.hi img{animation:g2hop 1.6s ease-in-out infinite;transform-origin:50% 100%}
+@keyframes g2hop{0%,100%{transform:translateY(0) rotate(0)}30%{transform:translateY(-10px) rotate(-3deg)}60%{transform:translateY(0) rotate(2deg)}80%{transform:translateY(-4px)}}
+.g2 .g2bub{position:absolute;z-index:10;padding:.5em .9em;border-radius:16px;background:#fffaf0;color:#5a1f4a;font:800 .95rem 'Figtree',sans-serif;box-shadow:0 6px 18px rgba(80,30,90,.3);opacity:0;transform:scale(.6);transition:opacity .3s,transform .35s cubic-bezier(.3,1.6,.5,1);pointer-events:none;white-space:nowrap}
+.g2 .g2bub.on{opacity:1;transform:scale(1)}
 @media (prefers-reduced-motion:reduce){.g2 *{animation-duration:0s!important}}
 `;
 
@@ -13173,11 +13186,13 @@ const G2=(()=>{
     if(root)return;
     if(!document.getElementById('g2css')){const st=document.createElement('style');st.id='g2css';st.textContent=CSS;document.head.appendChild(st)}
     root=document.createElement('div');root.id='intro';root.className='g2';
-    root.innerHTML=`<div class="g2sky"></div><div class="g2sky2"></div>
+    root.innerHTML=`<div class="g2scene"><div class="g2sky"></div><div class="g2sky2"></div>
       <div class="g2stars"></div><div class="g2moon"></div><div class="g2sun"></div>
-      <div class="g2cl" style="left:0;top:14%;width:150px;height:34px;animation-duration:70s;opacity:.7"></div>
-      <div class="g2cl" style="left:0;top:25%;width:110px;height:26px;animation-duration:90s;animation-delay:-40s;opacity:.55"></div>
-      <canvas class="g2night"></canvas><canvas class="g2day"></canvas>
+      <div class="g2cl" style="left:0;top:14%;width:150px;height:34px;animation-duration:48s;opacity:.8"></div>
+      <div class="g2cl" style="left:0;top:25%;width:110px;height:26px;animation-duration:62s;animation-delay:-30s;opacity:.65"></div>
+      <div class="g2cl" style="left:0;top:19%;width:190px;height:40px;animation-duration:80s;animation-delay:-55s;opacity:.5"></div>
+      <div class="g2cl" style="left:0;top:9%;width:90px;height:22px;animation-duration:38s;animation-delay:-12s;opacity:.6"></div>
+      <div class="g2host"></div><div class="g2tint"></div></div>
       <div class="g2layer"></div>
       <div class="g2vig"></div><div class="g2grain"></div>
       <div class="g2title"><p class="g2eye">selamat datang di</p><h1>Kebun Murojaah</h1><p class="s">setiap surat adalah satu bunga</p></div>
@@ -13186,11 +13201,9 @@ const G2=(()=>{
       <div class="g2enter" hidden><button type="button">Masuk ke kebun</button></div>
       <button type="button" class="skip glass" id="g2skip">Lewati</button>`;
     document.body.appendChild(root);
-    const W=innerWidth,H=innerHeight,dpr=Math.min(window.devicePixelRatio||1,2);
-    const cDay=q1('.g2day',root),cNight=q1('.g2night',root),layer=q1('.g2layer',root);
-    const info=drawScene(cDay,W,H,dpr);
-    const nz=duskOf(cDay,W,H,dpr);cNight.width=nz.width;cNight.height=nz.height;cNight.getContext('2d').drawImage(nz,0,0);
-    cDay.style.opacity=0;cNight.style.opacity=1;cDay.className='g2day';cNight.style.opacity=1;
+    const W=innerWidth,H=innerHeight,dpr=Math.min(window.devicePixelRatio||1,1.5);
+    const host=q1('.g2host',root),layer=q1('.g2layer',root),tint=q1('.g2tint',root);
+    const info=drawScene(host,W,H,dpr);
     /* bintang */
     const stars=q1('.g2stars',root);for(let i=0;i<34;i++){const s=document.createElement('i');s.className='g2star';s.style.cssText='left:'+(Math.random()*100)+'%;top:'+(Math.random()*26)+'%;animation-delay:'+(-Math.random()*3)+'s;opacity:'+(.5+Math.random()*.5);stars.appendChild(s)}
     /* cahaya jendela & lentera bunga */
@@ -13215,7 +13228,7 @@ const G2=(()=>{
     const sky2=q1('.g2sky2',root),moon=q1('.g2moon',root),sun=q1('.g2sun',root),stars_=stars;
     let target=0,p=0,down=false,lx=0,ly=0,done=false,raf=0,px=W/2,py=H/2,lastSp=0,lastSnd=0;
     const apply=()=>{const a=p;
-      cNight.style.opacity=(1-a).toFixed(3);cDay.style.opacity=a.toFixed(3);sky2.style.opacity=a.toFixed(3);
+      tint.style.opacity=(1-a).toFixed(3);sky2.style.opacity=a.toFixed(3);
       moon.style.opacity=(1-a*1.2<0?0:1-a*1.2).toFixed(3);moon.style.transform='translateY('+(a*70)+'px)';
       sun.style.opacity=Math.min(1,a*1.3).toFixed(3);sun.style.transform='translateY('+(40-a*40)+'px)';
       stars_.style.opacity=(1-a*1.4<0?0:1-a*1.4).toFixed(3);
@@ -13243,7 +13256,23 @@ const G2=(()=>{
     function wake(){
       done=true;target=1;hintT.parentNode.style.display='none';
       chime();for(let i=0;i<26;i++)setTimeout(()=>spark(Math.random()*W,H*(.3+Math.random()*.6)),i*40);
-      setTimeout(()=>{enter.hidden=false},1100)}
+      setTimeout(emerge,700);setTimeout(()=>{enter.hidden=false},3900)}
+    function emerge(){
+      if(!root)return;let html='';
+      try{html=charSVG(Object.assign({},(typeof S!=='undefined'&&S&&S.char)||{},{bg:'none',face:'senyum'}),'happy',{nobg:true})}catch(e){html=''}
+      if(!html)return;
+      const dl=document.createElement('div');dl.className='g2dl';dl.style.cssText='left:'+(info.door[0]-info.u*17)+'px;top:'+(info.door[1]-info.u*42)+'px;width:'+(info.u*34)+'px;height:'+(info.u*44)+'px';layer.appendChild(dl);
+      requestAnimationFrame(()=>dl.style.opacity=1);
+      const ch=document.createElement('div');ch.className='g2char';ch.innerHTML=html;const im=ch.querySelector('img');
+      const CW=Math.round(info.u*124);ch.style.width=CW+'px';if(im){im.style.cssText='width:100%;height:auto;display:block;pointer-events:none;filter:drop-shadow(0 6px 10px rgba(60,20,70,.35))'}
+      root.appendChild(ch);
+      const y0=info.door[1],y1=H*.675,T=2600;let ts=0;
+      const bub=document.createElement('div');bub.className='g2bub';bub.textContent="Assalamu'alaikum!";root.appendChild(bub);
+      const step=now=>{if(!root||!ch.isConnected)return;if(!ts)ts=now;const k=Math.min(1,(now-ts)/T),e=1-Math.pow(1-k,2.2);
+        const y=y0+(y1-y0)*e,x=info.pathX(y),sc=.16+.84*Math.pow(e,.85),bob=Math.abs(Math.sin(k*T/1000*9))*(k<1?10:0)*sc;
+        ch.style.opacity=Math.min(1,k*6);ch.style.transform='translate('+(x-CW/2)+'px,'+(y-bob-CW*sc*1.18)+'px) scale('+sc+')';ch.style.transformOrigin='50% 100%';
+        if(k<1)requestAnimationFrame(step);else{ch.classList.add('hi');bub.style.cssText='left:'+Math.min(W-130,Math.max(10,x-60))+'px;top:'+(y-CW*1.28-34)+'px';bub.classList.add('on');chime()}};
+      requestAnimationFrame(step)}
     let last=0;
     function tick(t){raf=0;const dt=Math.min(.05,(t-last)/1000||.016);last=t;
       p+=(target-p)*Math.min(1,dt*(done?2.2:5));if(Math.abs(target-p)<.002)p=target;apply();
