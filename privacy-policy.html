@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kebijakan Privasi - Kebun Murojaah</title>
+<style>
+:root{--bg:#fff7fa;--fg:#4a2a3a;--mut:#7d6070;--card:#fff;--line:#f0c9d8;--acc:#c2305e}
+@media (prefers-color-scheme:dark){:root{--bg:#22141c;--fg:#f6e8ee;--mut:#c9aebb;--card:#2d1b25;--line:#58354a;--acc:#ff9cc0}}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.65 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+main{max-width:760px;margin:0 auto;padding:24px 18px 60px}
+h1{font-size:1.7em;margin:.2em 0}h2{font-size:1.15em;margin:1.6em 0 .4em;color:var(--acc)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 18px;margin:12px 0}
+.mut{color:var(--mut);font-size:.9em}ul,ol{padding-left:22px}li{margin:4px 0}
+a{color:var(--acc)}table{border-collapse:collapse;width:100%;font-size:.92em}td,th{border:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}
+</style>
+</head>
+<body>
+<main>
+<h1>Kebijakan Privasi Kebun Murojaah</h1>
+<p class="mut">Terakhir diperbarui: 13 Desember 2026 &middot; Pengembang: Aisyah Hurun'in &middot; Kontak: <b>EMAIL_KONTAK_ANDA</b> &middot; ID aplikasi: id.kebun.murojaah</p>
+
+<div class="card"><b>Ringkasnya:</b> Kebun Murojaah membantu kamu murojaah dan membaca Al-Qur'an. Kamu bisa memakainya sebagai tamu tanpa akun. Jika kamu membuat akun online, progres belajarmu disimpan di server (Google Firebase) supaya bisa dipakai di banyak perangkat. Kami tidak menjual datamu dan tidak menampilkan iklan pada versi ini. Kamu bisa menghapus akun dan seluruh datamu kapan saja dari dalam aplikasi.</div>
+
+<h2>1. Data apa yang kami proses</h2>
+<table>
+<tr><th>Data</th><th>Untuk apa</th><th>Tersimpan di mana</th></tr>
+<tr><td>Username dan kata sandi (kata sandi dikelola Firebase Authentication, tidak bisa dibaca pengembang)</td><td>Membuat akun dan masuk</td><td>Server Firebase (hanya jika kamu membuat akun)</td></tr>
+<tr><td>Progres belajar: sesi murojaah, tilawah, hafalan, streak, koin, kuis, game, karakter, jurnal syukur, pengaturan</td><td>Fitur inti aplikasi dan sinkronisasi antar perangkat</td><td>Di perangkatmu; salinannya di Firebase bila punya akun</td></tr>
+<tr><td>Konten sosial yang kamu buat: pesan chat, profil, foto kiriman, cerita, nama grup, poin peringkat</td><td>Fitur Chat, Grup &amp; Peringkat, Profil</td><td>Server Firebase (hanya jika kamu memakai fitur itu)</td></tr>
+<tr><td>Laporan yang kamu kirim tentang konten lain</td><td>Moderasi dan keamanan</td><td>Server Firebase, dilihat admin</td></tr>
+<tr><td>Lokasi perkiraan (hanya bila kamu mengizinkan)</td><td>Menentukan kota untuk jadwal sholat</td><td>Diproses di perangkat; nama kota dikirim ke layanan jadwal sholat (aladhan.com)</td></tr>
+<tr><td>Suara dari mikrofon (hanya saat kamu menekan tombol rekam atau koreksi bacaan)</td><td>Merekam murojaah dan koreksi bacaan</td><td>Lihat poin 3</td></tr>
+</table>
+<p>Kami tidak mengumpulkan kontak, foto/galeri di luar yang kamu pilih sendiri, riwayat penelusuran, maupun ID iklan.</p>
+
+<h2>2. Akun online (opsional)</h2>
+<p>Jika kamu mendaftar, kami memakai Google Firebase (Authentication dan Cloud Firestore). Username diubah menjadi alamat internal berbentuk <code>username@kebunmurojaah.app</code> supaya kamu tidak perlu email asli. Data hanya dipakai untuk menjalankan fitur dan tidak dijual atau dibagikan untuk iklan.</p>
+
+<h2>3. Mikrofon, rekaman, dan pengenalan suara</h2>
+<ul>
+<li>Mikrofon hanya aktif saat kamu menekan tombol rekam atau mulai koreksi bacaan.</li>
+<li><b>Rekam suara:</b> rekaman tersimpan di perangkatmu dan tidak dikirim ke server kami. Khusus murid di kelas sekolah ada pilihan "Izinkan kirim ke guru" yang mati secara bawaan; hanya jika kamu menyalakannya, rekaman dikirim ke Firebase agar bisa didengar gurumu.</li>
+<li><b>Koreksi bacaan:</b> aplikasi memakai layanan pengenalan suara bawaan perangkat (Google/Android SpeechRecognizer atau Web Speech API di browser). Suara dapat diproses oleh layanan itu, termasuk di server Google, sesuai kebijakan privasi Google. Kami tidak menyimpan suara tersebut.</li>
+</ul>
+
+<h2>4. Layanan pihak ketiga</h2>
+<ul>
+<li><b>Google Firebase</b>: akun, database, chat, fitur sekolah.</li>
+<li><b>everyayah.com / audio.qurancdn.com</b>: audio murottal dan audio per kata.</li>
+<li><b>api.quran.com</b> dan <b>cdn.jsdelivr.net</b> (repositori tafsir terbuka): arti per kata dan tafsir. Permintaan hanya berisi nomor halaman/surah/ayat.</li>
+<li><b>aladhan.com</b>: jadwal sholat berdasarkan kota dan negara.</li>
+<li><b>Google Fonts / gstatic.com</b>: huruf dan pustaka Firebase.</li>
+</ul>
+<p>Teks Al-Qur'an dan terjemah bersumber dari Kemenag RI (data proyek quran-json) dan sudah tersimpan di dalam aplikasi.</p>
+<p><b>Iklan dan pembelian:</b> versi ini tidak menampilkan iklan dan tidak menjual apa pun di dalam aplikasi Android. Jika kelak fitur itu ditambahkan, kebijakan ini dan formulir Data Safety di Google Play akan diperbarui lebih dulu.</p>
+
+<h2>5. Konten pengguna dan keamanan</h2>
+<p>Pesan chat dan kiriman dapat dilaporkan, dan pengguna dapat diblokir lewat tombol di dekat konten tersebut. Admin meninjau laporan dan dapat menghapus konten atau menonaktifkan akun yang melanggar. Data dikirim lewat koneksi terenkripsi (HTTPS). Akses ke data semua pengguna dibatasi aturan keamanan Firestore dan hanya untuk admin/owner aplikasi.</p>
+
+<h2>6. Berapa lama data disimpan</h2>
+<p>Data disimpan selama akunmu aktif. Jika kamu menghapus akun, data akun dan konten sosial milikmu dihapus (lihat poin 7). Salinan cadangan di sistem Google dapat bertahan singkat sebelum terhapus otomatis.</p>
+
+<h2>7. Cara menghapus akun dan seluruh data</h2>
+<ol>
+<li>Buka aplikasi, ketuk <b>Menu</b>, lalu pilih <b>Akun &amp; target</b>.</li>
+<li>Gulir ke kartu <b>Hapus akun &amp; data</b>, ketuk <b>Hapus Akun &amp; Reset Semua Data</b>.</li>
+<li>Ketuk <b>Lanjut ke konfirmasi akhir</b>, lalu <b>Ya, hapus semuanya</b>.</li>
+</ol>
+<p>Data di perangkat dihapus, dan jika kamu memakai akun online, akun beserta datanya di server ikut dihapus. Tidak bisa membuka aplikasi? Lihat <a href="hapus-akun.html">halaman penghapusan akun</a> atau hubungi kontak di atas dengan menyebut username-mu.</p>
+
+<h2>8. Anak-anak</h2>
+<p>Aplikasi ditujukan untuk umum, termasuk pelajar, dan bukan khusus anak di bawah 13 tahun. Kami tidak meminta data pribadi yang tidak perlu. Orang tua/wali dapat menghapus data anak dengan langkah pada poin 7.</p>
+
+<h2>9. Hak-hakmu</h2>
+<p>Kamu berhak melihat, mengunduh (tombol <b>Cadangkan Data (.JSON)</b>), memperbaiki, dan menghapus datamu. Hubungi kontak di atas untuk bantuan.</p>
+
+<h2>10. Perubahan kebijakan</h2>
+<p>Jika ada perubahan, halaman ini dan formulir Data Safety di Google Play akan diperbarui, dengan tanggal terbaru di bagian atas.</p>
+
+<hr style="border:0;border-top:1px solid var(--line);margin:30px 0">
+<h1 lang="en">Privacy Policy (English summary)</h1>
+<p lang="en">Kebun Murojaah (id.kebun.murojaah) helps you practise and read the Qur'an. You can use it as a guest with no account. If you create an account, your username (mapped to an internal address) and learning progress, plus any chat messages, profile and photos you choose to share, are stored in Google Firebase. Voice: recordings stay on your device unless a school student turns on "send to teacher" (off by default); reading correction uses your device's speech recognition service (Google), and we do not store that audio. Approximate location is used only if you allow it, to pick a city for prayer times. We do not sell data, show ads, or sell in-app items in this version. Chat/photos can be reported and users blocked; admins moderate. You can delete your account and all your data inside the app: Menu &rarr; Account &amp; target &rarr; "Hapus Akun &amp; Reset Semua Data" &rarr; confirm; see also hapus-akun.html. Contact: the email at the top of this page.</p>
+
+<p class="mut" style="margin-top:34px"><a href="./">Kembali ke Kebun Murojaah</a> &middot; <a href="privacy-policy.html">Kebijakan Privasi</a> &middot; <a href="syarat-ketentuan.html">Syarat &amp; Ketentuan</a> &middot; <a href="hapus-akun.html">Hapus Akun</a></p>
+</main>
+</body>
+</html>
